@@ -1,18 +1,18 @@
-# Laporan Praktikum MoneyTrack — Pertemuan 1
+﻿# Laporan Praktikum MoneyTrack â€” Pertemuan 1
 
 ## 1. Screenshot 5 Tab Navigasi
 
 | Tab Home | Tab Transaksi | Tab Anggaran |
 | :---: | :---: | :---: |
-| [screenshots/tab_home.png] | [screenshots/tab_transaksi.png] | [screenshots/tab_anggaran.png] |
+| ![Screenshot](screenshots/tab_home.png) | ![Screenshot](screenshots/tab_transaksi.png) | ![Screenshot](screenshots/tab_anggaran.png) |
 
 | Tab Laporan | Tab Profil |
 | :---: | :---: |
-| [screenshots/tab_laporan.png] | [screenshots/tab_profil.png] |
+| ![Screenshot](screenshots/tab_laporan.png) | ![Screenshot](screenshots/tab_profil.png) |
 
 ## 2. Screenshot DB Smoke Test PASSED
 
-[screenshots/smoke_test_passed.png]
+![Screenshot](screenshots/smoke_test_passed.png)
 
 ## 3. Mengapa Clean Architecture Memisahkan Domain dari Presentation?
 

@@ -46,3 +46,6 @@ dev_dependencies:
   drift_dev: ^2.36.0
   riverpod_generator: ^4.0.10
   riverpod_lint: ^3.2.0
+  
+flutter:
+  uses-material-design: true

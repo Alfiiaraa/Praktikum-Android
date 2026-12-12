@@ -85,7 +85,7 @@ fontWeight: FontWeight.w600,
 navigationBarTheme: NavigationBarThemeData(
 height: 64,
 backgroundColor: AppColors.surface,
-indicatorColor: AppColors.primary.withOpacity(0.12),
+indicatorColor: AppColors.primary.withValues(alpha: 0.12),
 labelTextStyle: WidgetStateProperty.resolveWith((states) {
 final selected = states.contains(WidgetState.selected);
 return TextStyle(

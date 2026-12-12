@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-/// Design token warna MoneyTrack.
-///
 /// Sumber: MoneyTrack Development Blueprint §7.2
 /// Semua warna di aplikasi HARUS mengambil dari class ini,
 /// tidak boleh hardcode di widget.

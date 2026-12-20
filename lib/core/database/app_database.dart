@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -7,18 +6,19 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'tables/app_profiles.dart';
+import 'tables/workspace_members.dart';
 import 'tables/workspaces.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [AppProfiles, Workspaces])
+@DriftDatabase(tables: [AppProfiles, Workspaces, WorkspaceMembers])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -26,7 +26,11 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await customStatement('PRAGMA foreign_keys = ON');
         },
-        onUpgrade: (m, from, to) async {},
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(workspaceMembers);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

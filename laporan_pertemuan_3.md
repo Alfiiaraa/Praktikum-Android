@@ -4,21 +4,21 @@
 
 | Akun Kosong | Form Akun Baru | Daftar Akun + Total Saldo |
 | :---: | :---: | :---: |
-| [screenshots/p3_account_empty.png] | [screenshots/p3_account_form.png] | [screenshots/p3_account_list.png] |
+| ![p3_account_empty.png](screenshots/p3_account_empty.png) | ![p3_account_form.png](screenshots/p3_account_form.png) | ![p3_account_list.png](screenshots/p3_account_list.png) |
 
 | Kategori Pengeluaran | Kategori Pemasukan | Form Kategori Baru |
 | :---: | :---: | :---: |
-| [screenshots/p3_category_expense.png] | [screenshots/p3_category_income.png] | [screenshots/p3_category_form.png] |
+| ![p3_category_expense.png](screenshots/p3_category_expense.png) | ![p3_category_income.png](screenshots/p3_category_income.png) | ![p3_category_form.png](screenshots/p3_category_form.png) |
 
 | Kategori Custom | Dialog Tag Baru | Kelola Tag |
 | :---: | :---: | :---: |
-| [screenshots/p3_category_custom.png] | [screenshots/p3_tag_dialog.png] | [screenshots/p3_tag_list.png] |
+| ![p3_category_custom.png](screenshots/p3_category_custom.png) | ![p3_tag_dialog.png](screenshots/p3_tag_dialog.png) | ![p3_tag_list.png](screenshots/p3_tag_list.png) |
 
 ## 2. Bukti Rupiah Input Formatter (Incremental)
 
 | Ketik `1` | Ketik `12` | Ketik `1200` | Ketik `12000` |
 | :---: | :---: | :---: | :---: |
-| [screenshots/p3_fmt_1.png] | [screenshots/p3_fmt_12.png] | [screenshots/p3_fmt_1200.png] | [screenshots/p3_fmt_12000.png] |
+| ![p3_fmt_1.png](screenshots/p3_fmt_1.png) | ![p3_fmt_12.png](screenshots/p3_fmt_12.png) | ![p3_fmt_1200.png](screenshots/p3_fmt_1200.png) | ![p3_fmt_12000.png](screenshots/p3_fmt_12000.png) |
 
 ## 3. Mengapa Kategori Sistem (`is_system = true`) Tidak Boleh Dihapus?
 

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/accounts/presentation/account_form_screen.dart';
+import '../../features/accounts/presentation/account_list_screen.dart';
+import '../../features/categories/presentation/category_form_screen.dart';
+import '../../features/categories/presentation/category_list_screen.dart';
+import '../../features/categories/presentation/tag_management_screen.dart';
 import '../../features/dashboard/presentation/placeholder_screen.dart';
 import '../../features/onboarding/presentation/create_profile_screen.dart';
 import '../../features/onboarding/presentation/pin_setup_screen.dart';
@@ -26,7 +31,23 @@ class Routes {
   static const String budget = '/budget';
   static const String reports = '/reports';
   static const String profile = '/profile';
+  static const String accounts = '/accounts';
+  static const String accountNew = '/accounts/new';
+  static const String categories = '/categories';
+  static const String categoryNew = '/categories/new';
+  static const String tags = '/tags';
 }
+
+const _mainAppRoutes = <String>[
+  Routes.home,
+  Routes.transactions,
+  Routes.budget,
+  Routes.reports,
+  Routes.profile,
+  Routes.accounts,
+  Routes.categories,
+  Routes.tags,
+];
 
 /// Router yang reaktif terhadap perubahan auth state.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -40,13 +61,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authAsync = ref.read(authStateProvider);
       final location = state.matchedLocation;
 
-      // Sedang loading bootstrap → biarkan di splash
-      if (authAsync.isLoading) {
-        return location == Routes.splash ? null : Routes.splash;
-      }
-
-      // Error → tampilkan splash dengan error (atau halaman error nanti)
-      if (authAsync.hasError) {
+      if (authAsync.isLoading || authAsync.hasError) {
         return location == Routes.splash ? null : Routes.splash;
       }
 
@@ -54,121 +69,184 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       return switch (auth) {
         AuthLoading() => Routes.splash,
-        AuthNeedsOnboarding() =>
-          _allowed(location, const [
+        AuthNeedsOnboarding() => _allowed(location, const [
             Routes.welcome,
             Routes.createProfile,
             Routes.pinSetup,
           ])
               ? null
               : Routes.welcome,
-        AuthNeedsPin() =>
-          _allowed(location, const [Routes.pinUnlock])
-              ? null
-              : Routes.pinUnlock,
+        AuthNeedsPin() => location == Routes.pinUnlock ? null : Routes.pinUnlock,
         AuthNeedsWorkspace() =>
-          _allowed(location, const [Routes.createWorkspace])
-              ? null
-              : Routes.createWorkspace,
-        AuthReady() =>
-          _allowed(location, _mainAppRoutes) ? null : Routes.home,
+          location == Routes.createWorkspace ? null : Routes.createWorkspace,
+        AuthReady() => _isMainAppRoute(location) ? null : Routes.home,
       };
     },
     routes: [
       GoRoute(
         path: Routes.splash,
-        builder: (_, __) => const SplashScreen(),
+        builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
         path: Routes.welcome,
-        builder: (_, __) => const WelcomeScreen(),
+        builder: (context, state) => const WelcomeScreen(),
       ),
       GoRoute(
         path: Routes.createProfile,
-        builder: (_, __) => const CreateProfileScreen(),
+        builder: (context, state) => const CreateProfileScreen(),
       ),
       GoRoute(
         path: Routes.pinSetup,
-        builder: (_, state) => PinSetupScreen(
-          displayName: state.uri.queryParameters['name'] ?? '',
-          pin: state.uri.queryParameters['pin'] ?? '',
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          String displayName = state.uri.queryParameters['name'] ?? '';
+          String pin = state.uri.queryParameters['pin'] ?? '';
+          if (extra is Map) {
+            displayName = (extra['displayName'] as String?) ?? displayName;
+            pin = (extra['pin'] as String?) ?? pin;
+          } else if (extra is String && displayName.isEmpty) {
+            displayName = extra;
+          }
+          return PinSetupScreen(
+            displayName: displayName,
+            pin: pin,
+          );
+        },
       ),
       GoRoute(
         path: Routes.pinUnlock,
-        builder: (_, __) => const PinUnlockScreen(),
+        builder: (context, state) => const PinUnlockScreen(),
       ),
       GoRoute(
         path: Routes.createWorkspace,
-        builder: (_, __) => const CreateWorkspaceScreen(),
+        builder: (context, state) => const CreateWorkspaceScreen(),
       ),
-      // Main app — 5 tab
+      GoRoute(
+        path: Routes.accounts,
+        builder: (_, __) => const AccountListScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, __) => const AccountFormScreen(),
+          ),
+          GoRoute(
+            path: ':id/edit',
+            builder: (_, state) =>
+                AccountFormScreen(accountId: state.pathParameters['id']),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.categories,
+        builder: (_, __) => const CategoryListScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, state) => CategoryFormScreen(
+              initialType: state.uri.queryParameters['type'],
+            ),
+          ),
+          GoRoute(
+            path: ':id/edit',
+            builder: (_, state) =>
+                CategoryFormScreen(categoryId: state.pathParameters['id']),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.tags,
+        builder: (_, __) => const TagManagementScreen(),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) {
+          return _AppShell(navigationShell: navigationShell);
+        },
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.home,
-              builder: (_, __) =>
-                  const PlaceholderScreen(title: 'Home', icon: Icons.home),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.transactions,
-              builder: (_, __) => const PlaceholderScreen(
-                  title: 'Transaksi', icon: Icons.receipt_long),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.budget,
-              builder: (_, __) => const PlaceholderScreen(
-                  title: 'Anggaran', icon: Icons.pie_chart),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.reports,
-              builder: (_, __) => const PlaceholderScreen(
-                  title: 'Laporan', icon: Icons.bar_chart),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.profile,
-              builder: (_, __) => const ProfileScreen(),
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (context, state) => const PlaceholderScreen(
+                  title: 'Home',
+                  icon: Icons.home,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.transactions,
+                builder: (context, state) => const PlaceholderScreen(
+                  title: 'Transaksi',
+                  icon: Icons.receipt_long,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.budget,
+                builder: (context, state) => const PlaceholderScreen(
+                  title: 'Anggaran',
+                  icon: Icons.pie_chart,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.reports,
+                builder: (context, state) => const PlaceholderScreen(
+                  title: 'Laporan',
+                  icon: Icons.bar_chart,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.profile,
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],
   );
 });
 
-const _mainAppRoutes = <String>[
-  Routes.home,
-  Routes.transactions,
-  Routes.budget,
-  Routes.reports,
-  Routes.profile,
-];
+bool _allowed(String location, List<String> allowedRoutes) {
+  return allowedRoutes.contains(location);
+}
 
-bool _allowed(String location, List<String> allowed) => allowed.contains(location);
+bool _isMainAppRoute(String location) {
+  if (_mainAppRoutes.contains(location)) return true;
+  if (location.startsWith('/accounts/')) return true;
+  if (location.startsWith('/categories/')) return true;
+  return false;
+}
 
-/// Bridge Riverpod → GoRouter refreshListenable.
-///
-/// Setiap kali authStateProvider berubah (login, logout, dsb),
-/// router akan re-run `redirect` setelah frame selesai agar tidak bentrok dengan Navigator.
 class _RouterRefreshNotifier extends ChangeNotifier {
   bool _disposed = false;
 
   _RouterRefreshNotifier(Ref ref) {
-    ref.listen(authStateProvider, (_, __) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_disposed) notifyListeners();
-      });
+    ref.listen<AsyncValue<AuthState>>(
+      authStateProvider,
+      (_, __) => _scheduleNotify(),
+    );
+  }
+
+  void _scheduleNotify() {
+    if (_disposed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_disposed) {
+        notifyListeners();
+      }
     });
   }
 
@@ -179,9 +257,17 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   }
 }
 
-class AppShell extends StatelessWidget {
+class _AppShell extends StatelessWidget {
+  const _AppShell({required this.navigationShell});
+
   final StatefulNavigationShell navigationShell;
-  const AppShell({super.key, required this.navigationShell});
+
+  void _onTap(int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,12 +275,7 @@ class AppShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
+        onDestinationSelected: _onTap,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

@@ -16,6 +16,9 @@ import '../../features/onboarding/presentation/welcome_screen.dart';
 import '../../features/profile/presentation/auth_provider.dart';
 import '../../features/profile/presentation/auth_state.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/transactions/presentation/transaction_detail_screen.dart';
+import '../../features/transactions/presentation/transaction_form_screen.dart';
+import '../../features/transactions/presentation/transaction_list_screen.dart';
 import '../../features/workspace/presentation/create_workspace_screen.dart';
 
 class Routes {
@@ -28,6 +31,7 @@ class Routes {
   static const String createWorkspace = '/workspace/create';
   static const String home = '/home';
   static const String transactions = '/transactions';
+  static const String transactionNew = '/transactions/new';
   static const String budget = '/budget';
   static const String reports = '/reports';
   static const String profile = '/profile';
@@ -41,6 +45,7 @@ class Routes {
 const _mainAppRoutes = <String>[
   Routes.home,
   Routes.transactions,
+  Routes.transactionNew,
   Routes.budget,
   Routes.reports,
   Routes.profile,
@@ -177,10 +182,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.transactions,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Transaksi',
-                  icon: Icons.receipt_long,
-                ),
+                builder: (_, __) => const TransactionListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (_, state) => TransactionFormScreen(
+                      refundFrom: state.uri.queryParameters['refundFrom'],
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => TransactionDetailScreen(
+                      id: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -228,6 +244,7 @@ bool _isMainAppRoute(String location) {
   if (_mainAppRoutes.contains(location)) return true;
   if (location.startsWith('/accounts/')) return true;
   if (location.startsWith('/categories/')) return true;
+  if (location.startsWith('/transactions/')) return true;
   return false;
 }
 

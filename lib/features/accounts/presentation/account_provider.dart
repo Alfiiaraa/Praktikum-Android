@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../profile/presentation/auth_provider.dart';
@@ -14,7 +15,7 @@ class AccountWithBalance {
   const AccountWithBalance(this.account, this.balance);
 }
 
-/// Stream akun aktif + saldo terkini.
+/// Stream akun aktif + saldo terkini (reaktif terhadap perubahan akun & transaksi).
 final accountsWithBalanceProvider =
     StreamProvider.autoDispose<List<AccountWithBalance>>((ref) {
   final workspace = ref.watch(sessionProvider.select((s) => s.activeWorkspace));
@@ -25,19 +26,23 @@ final accountsWithBalanceProvider =
   final accountRepo = ref.read(accountRepositoryProvider);
   final txRepo = ref.read(transactionRepositoryProvider);
 
-  return accountRepo.watchActive(workspace.id).asyncMap((accounts) async {
-    final allTx = await txRepo.watchByWorkspace(workspace.id).first;
-    final entries = TransactionMapper.toEntries(allTx);
+  return Rx.combineLatest2<List<Account>, List<Transaction>,
+      List<AccountWithBalance>>(
+    accountRepo.watchActive(workspace.id),
+    txRepo.watchByWorkspace(workspace.id),
+    (accounts, allTx) {
+      final entries = TransactionMapper.toEntries(allTx);
 
-    return accounts.map((a) {
-      final balance = BalanceCalculator.compute(
-        accountId: a.id,
-        openingBalance: a.openingBalance,
-        entries: entries,
-      );
-      return AccountWithBalance(a, balance);
-    }).toList();
-  });
+      return accounts.map((a) {
+        final balance = BalanceCalculator.compute(
+          accountId: a.id,
+          openingBalance: a.openingBalance,
+          entries: entries,
+        );
+        return AccountWithBalance(a, balance);
+      }).toList();
+    },
+  );
 });
 
 /// Total saldo seluruh akun aktif.
